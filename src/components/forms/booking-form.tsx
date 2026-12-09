@@ -40,14 +40,16 @@ export function BookingForm({
   const minDate = new Date().toISOString().slice(0, 10);
 
   useEffect(() => {
-    if (!serviceId || !barberId || !date) {
-      setSlots([]);
-      setSlotId("");
-      return;
-    }
     let cancelled = false;
     async function load() {
-      setLoadingSlots(true);
+      if (!serviceId || !barberId || !date) {
+        if (!cancelled) {
+          setSlots([]);
+          setSlotId("");
+        }
+        return;
+      }
+      if (!cancelled) setLoadingSlots(true);
       setError("");
       const response = await fetch(`/api/barbershops/by-slug/${barbershopSlug}/availability?serviceId=${serviceId}&barberId=${barberId}&date=${date}`);
       const data = await response.json();

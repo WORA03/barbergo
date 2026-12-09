@@ -6,11 +6,15 @@ import { listCustomerAppointments } from "@/server/services/appointmentService";
 
 export const dynamic = "force-dynamic";
 
+function currentTimeMs() {
+  return Date.now();
+}
+
 export default async function AppointmentHistoryPage() {
   const user = await requireUser("/login");
   if (user.role === "SYSTEM_ADMIN") redirect("/dashboard/admin");
   const appointments = await listCustomerAppointments(user.id);
-  const now = Date.now();
+  const now = currentTimeMs();
   const history = appointments.filter((appointment) => {
     const start = new Date(`${appointment.date.toISOString().slice(0, 10)}T${appointment.startTime}:00`).getTime();
     return !( (appointment.status === "CONFIRMED" || appointment.status === "PENDING_PAYMENT") && start >= now );

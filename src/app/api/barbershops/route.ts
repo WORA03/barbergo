@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
-import { handleApiError, jsonError, parseJsonBody, unauthorized } from "@/lib/api";
+import { handleApiError, parseJsonBody, unauthorized } from "@/lib/api";
 import { barbershopSchema } from "@/lib/validations";
 import { createBarbershop, listBarbershops } from "@/server/services/barbershopService";
 

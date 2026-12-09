@@ -47,8 +47,19 @@ export function SlotsManager({
   }, [barbershopId, statusFilter]);
 
   useEffect(() => {
-    void loadSlots();
-  }, [loadSlots]);
+    let cancelled = false;
+    const params = new URLSearchParams();
+    if (statusFilter) params.set("status", statusFilter);
+    fetch(`/api/barbershops/${barbershopId}/slots?${params.toString()}`)
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) setSlots(data.slots ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [barbershopId, statusFilter]);
 
   async function generate() {
     setLoading(true);

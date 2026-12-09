@@ -1,8 +1,8 @@
 import "server-only";
 
-import type { Appointment, Payment, Prisma, Role } from "@prisma/client";
+import type { Appointment, Prisma, Role } from "@prisma/client";
 import { db } from "@/lib/db";
-import { refundPaymentIntent, stripeIsConfigured } from "@/lib/stripe";
+import { refundPaymentIntent } from "@/lib/stripe";
 import { timeToMinutes } from "@/lib/utils";
 import type { appointmentCreateSchema } from "@/lib/validations";
 import { ensureSlotsForServiceDate, serializeService } from "@/server/services/barbershopService";

@@ -12,11 +12,15 @@ function startOf(appointment: { date: Date; startTime: string }) {
   return new Date(`${appointment.date.toISOString().slice(0, 10)}T${appointment.startTime}:00`).getTime();
 }
 
+function currentTimeMs() {
+  return Date.now();
+}
+
 export default async function CustomerDashboardPage() {
   const user = await requireUser("/login");
   if (user.role === "SYSTEM_ADMIN") redirect("/dashboard/admin");
   const appointments = await listCustomerAppointments(user.id);
-  const now = Date.now();
+  const now = currentTimeMs();
   const upcoming = appointments
     .filter((appointment) => (appointment.status === "CONFIRMED" || appointment.status === "PENDING_PAYMENT") && startOf(appointment) >= now)
     .sort((a, b) => startOf(a) - startOf(b));

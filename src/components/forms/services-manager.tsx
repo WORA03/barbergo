@@ -57,10 +57,14 @@ export function ServicesManager({ barbershopId, services: initialServices }: { b
     setEditingId(service.id);
     const form = document.getElementById("service-form") as HTMLFormElement | null;
     if (!form) return;
-    form.elements.namedItem("name") && ((form.elements.namedItem("name") as HTMLInputElement).value = service.name);
-    form.elements.namedItem("description") && ((form.elements.namedItem("description") as HTMLTextAreaElement).value = service.description ?? "");
-    form.elements.namedItem("durationMinutes") && ((form.elements.namedItem("durationMinutes") as HTMLInputElement).value = String(service.durationMinutes));
-    form.elements.namedItem("price") && ((form.elements.namedItem("price") as HTMLInputElement).value = String(service.price));
+    const nameInput = form.elements.namedItem("name") as HTMLInputElement | null;
+    if (nameInput) nameInput.value = service.name;
+    const descInput = form.elements.namedItem("description") as HTMLTextAreaElement | null;
+    if (descInput) descInput.value = service.description ?? "";
+    const durationInput = form.elements.namedItem("durationMinutes") as HTMLInputElement | null;
+    if (durationInput) durationInput.value = String(service.durationMinutes);
+    const priceInput = form.elements.namedItem("price") as HTMLInputElement | null;
+    if (priceInput) priceInput.value = String(service.price);
   }
 
   async function removeService(id: string) {

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { CalendarDays, Scissors, Store, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";

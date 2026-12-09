@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { AdminUsersTable } from "@/components/dashboard/admin-users-table";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";

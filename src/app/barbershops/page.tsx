@@ -1,7 +1,6 @@
 import { db } from "@/lib/db";
 import { Card } from "@/components/ui/card";
 import { BarbershopMap } from "@/components/maps/barbershop-map";
-import { BusinessHours } from "@/components/barbershops/business-hours";
 import { DiscoveryFilters } from "@/components/barbershops/discovery-filters";
 import { ShopCard } from "@/components/barbershops/shop-card";
 import { listBarbershops } from "@/server/services/barbershopService";
