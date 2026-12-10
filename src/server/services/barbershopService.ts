@@ -32,7 +32,7 @@ export type SerializedService = Omit<Service, "price"> & { price: number };
 export type SerializedBarber = Barber;
 export type SerializedBusinessHour = BusinessHour;
 export type SerializedImage = BarbershopImage;
-export type SerializedBarbershop = Omit<Barbershop, "services" | "barbers" | "businessHours" | "images"> & {
+export type SerializedBarbershop = Omit<Barbershop, "ownerId" | "services" | "barbers" | "businessHours" | "images"> & {
   services?: SerializedService[];
   barbers?: SerializedBarber[];
   businessHours?: SerializedBusinessHour[];
@@ -44,8 +44,10 @@ export function serializeService(service: Service): SerializedService {
 }
 
 export function serializeBarbershop(shop: Barbershop & ShopRelations): SerializedBarbershop {
+  const rest = { ...shop };
+  delete (rest as { ownerId?: string }).ownerId;
   return {
-    ...shop,
+    ...rest,
     services: shop.services?.map(serializeService),
     barbers: shop.barbers,
     businessHours: shop.businessHours,
@@ -167,7 +169,7 @@ export async function getBarbershopById(id: string) {
     },
   });
   if (!shop) return null;
-  return serializeBarbershop(shop as Barbershop & ShopRelations & { owner: unknown });
+  return { ...serializeBarbershop(shop as Barbershop & ShopRelations & { owner: unknown }), ownerId: shop.ownerId };
 }
 
 export async function createBarbershop(ownerId: string, input: z.infer<typeof barbershopSchema>) {

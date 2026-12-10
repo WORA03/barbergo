@@ -254,7 +254,15 @@ export async function markAppointmentPaymentFailed(appointmentId: string) {
       data: { status: "FAILED" },
     }),
     db.appointmentSlot.updateMany({
-      where: { appointment: { id: appointmentId }, status: "RESERVED" },
+      where: {
+        status: "RESERVED",
+        appointments: {
+          some: { id: appointmentId },
+          every: {
+            OR: [{ id: appointmentId }, { status: { in: ["CANCELLED", "COMPLETED", "NO_SHOW"] } }],
+          },
+        },
+      },
       data: { status: "AVAILABLE" },
     }),
     db.appointment.updateMany({
