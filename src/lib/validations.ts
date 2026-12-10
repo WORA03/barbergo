@@ -59,7 +59,12 @@ export const businessHourSchema = z.object({
   isClosed: z.coerce.boolean().optional(),
 });
 
-export const businessHoursSchema = z.array(businessHourSchema).length(7);
+export const businessHoursSchema = z
+  .array(businessHourSchema)
+  .length(7)
+  .refine((hours) => new Set(hours.map((hour) => hour.dayOfWeek)).size === 7, {
+    message: "Debe haber un horario por cada día de la semana.",
+  });
 
 export const imageSchema = z.object({
   url: z.string().trim().url("La URL de la imagen no es válida."),
@@ -82,6 +87,16 @@ export const slotGenerateSchema = z.object({
   endDate: z.string().regex(dateRegex),
   intervalMinutes: z.coerce.number().int().min(15).max(120).default(30),
 });
+
+export const appointmentStatusFilterSchema = z
+  .enum(["PENDING_PAYMENT", "CONFIRMED", "CANCELLED", "COMPLETED", "NO_SHOW"])
+  .optional();
+
+export const slotStatusFilterSchema = z.enum(["AVAILABLE", "RESERVED", "BOOKED", "BLOCKED"]).optional();
+
+export const roleFilterSchema = z.enum(["CUSTOMER", "BARBER_SHOP_ADMIN", "SYSTEM_ADMIN"]).optional();
+
+export const dateFilterSchema = z.string().regex(dateRegex, "Formato de fecha inválido.").optional();
 
 export const adminUserUpdateSchema = z.object({
   name: z.string().trim().min(2).optional(),

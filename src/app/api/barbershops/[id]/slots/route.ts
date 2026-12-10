@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
 import { handleApiError, parseJsonBody, unauthorized } from "@/lib/api";
-import { slotGenerateSchema } from "@/lib/validations";
+import { dateFilterSchema, slotGenerateSchema, slotStatusFilterSchema } from "@/lib/validations";
 import { generateSlots, listSlots, setSlotStatus } from "@/server/services/barbershopService";
 
 const slotStatusSchema = z.object({
@@ -17,8 +17,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/barbershops/
     const { id } = await ctx.params;
     const { searchParams } = new URL(request.url);
     const slots = await listSlots(id, user, {
-      date: searchParams.get("date") ?? undefined,
-      status: searchParams.get("status") ?? undefined,
+      date: dateFilterSchema.parse(searchParams.get("date") ?? undefined),
+      status: slotStatusFilterSchema.parse(searchParams.get("status") ?? undefined),
     });
     return NextResponse.json({ slots });
   } catch (error) {

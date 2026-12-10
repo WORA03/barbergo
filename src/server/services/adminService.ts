@@ -29,6 +29,17 @@ export async function getAdminStats(actor: Actor) {
   return { users, barbershops, appointments, paidPayments: payments, upcomingAppointments };
 }
 
+const adminUserSelect = {
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  role: true,
+  isActive: true,
+  createdAt: true,
+  barbershop: { select: { id: true, name: true, slug: true } },
+} as const;
+
 export async function listUsers(actor: Actor, filters: { q?: string; role?: Role }) {
   await requireSystemAdmin(actor);
   return db.user.findMany({
@@ -43,7 +54,7 @@ export async function listUsers(actor: Actor, filters: { q?: string; role?: Role
           }
         : {}),
     },
-    include: { barbershop: { select: { id: true, name: true, slug: true } } },
+    select: adminUserSelect,
     orderBy: { createdAt: "desc" },
     take: 200,
   });
@@ -51,7 +62,9 @@ export async function listUsers(actor: Actor, filters: { q?: string; role?: Role
 
 export async function updateUser(actor: Actor, userId: string, input: z.infer<typeof adminUserUpdateSchema>) {
   await requireSystemAdmin(actor);
-  if (userId === actor.id && input.isActive === false) throw new Error("CANNOT_DEACTIVATE_SELF");
+  if (userId === actor.id && (input.isActive === false || (input.role && input.role !== "SYSTEM_ADMIN"))) {
+    throw new Error("CANNOT_DEACTIVATE_SELF");
+  }
   return db.user.update({
     where: { id: userId },
     data: {
@@ -61,7 +74,7 @@ export async function updateUser(actor: Actor, userId: string, input: z.infer<ty
       ...(input.role ? { role: input.role } : {}),
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
     },
-    include: { barbershop: { select: { id: true, name: true, slug: true } } },
+    select: adminUserSelect,
   });
 }
 

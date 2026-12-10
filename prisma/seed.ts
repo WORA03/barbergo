@@ -1,9 +1,14 @@
+import "dotenv/config";
 import { PrismaClient, Role, SlotStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
-const PASSWORD = "Demo1234!";
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@barbergo.test";
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "Demo1234!";
+const CUSTOMER_EMAIL = process.env.SEED_CUSTOMER_EMAIL ?? "cliente@barbergo.test";
+const CUSTOMER_PASSWORD = process.env.SEED_CUSTOMER_PASSWORD ?? "Demo1234!";
+const SHOP_PASSWORD = process.env.SEED_SHOP_PASSWORD ?? "Demo1234!";
 
 const shops = [
   {
@@ -71,14 +76,18 @@ const shopData = [
 ];
 
 async function main() {
-  const passwordHash = await bcrypt.hash(PASSWORD, 10);
+  const [adminHash, customerHash, shopHash] = await Promise.all([
+    bcrypt.hash(ADMIN_PASSWORD, 10),
+    bcrypt.hash(CUSTOMER_PASSWORD, 10),
+    bcrypt.hash(SHOP_PASSWORD, 10),
+  ]);
 
   const admin = await prisma.user.upsert({
-    where: { email: "admin@barbergo.test" },
+    where: { email: ADMIN_EMAIL },
     update: { role: Role.SYSTEM_ADMIN, isActive: true },
     create: {
-      email: "admin@barbergo.test",
-      passwordHash,
+      email: ADMIN_EMAIL,
+      passwordHash: adminHash,
       name: "Admin Sistema",
       phone: "809-000-0000",
       role: Role.SYSTEM_ADMIN,
@@ -86,11 +95,11 @@ async function main() {
   });
 
   const customer = await prisma.user.upsert({
-    where: { email: "cliente@barbergo.test" },
+    where: { email: CUSTOMER_EMAIL },
     update: { isActive: true },
     create: {
-      email: "cliente@barbergo.test",
-      passwordHash,
+      email: CUSTOMER_EMAIL,
+      passwordHash: customerHash,
       name: "Cliente Demo",
       phone: "809-111-2222",
       role: Role.CUSTOMER,
@@ -106,7 +115,7 @@ async function main() {
       update: { role: Role.BARBER_SHOP_ADMIN, isActive: true },
       create: {
         email: ownerEmail,
-        passwordHash,
+        passwordHash: shopHash,
         name: `Dueño ${data.name}`,
         phone: data.phone,
         role: Role.BARBER_SHOP_ADMIN,
@@ -201,7 +210,7 @@ async function main() {
   console.log("Seed completado.");
   console.log("Admin:", admin.email);
   console.log("Cliente:", customer.email);
-  console.log("Contraseña demo para todos:", PASSWORD);
+  console.log("Contraseñas desde SEED_* en .env (por defecto Demo1234!).");
 }
 
 main()
