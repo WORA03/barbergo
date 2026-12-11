@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CancelAppointmentButton } from "@/components/appointments/cancel-appointment-button";
 import { formatDate, formatPrice, formatTime } from "@/lib/utils";
+import { canCancelAppointment } from "@/lib/appointmentPolicy";
 
 type AppointmentItem = {
   id: string;
@@ -24,13 +25,6 @@ const STATUS_STYLES: Record<string, string> = {
   COMPLETED: "bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-200",
   NO_SHOW: "bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-200",
 };
-
-function canCancel(appointment: AppointmentItem) {
-  if (appointment.status === "PENDING_PAYMENT") return true;
-  if (appointment.status !== "CONFIRMED") return false;
-  const startsAt = new Date(`${appointment.date.toISOString().slice(0, 10)}T${appointment.startTime}:00`);
-  return startsAt.getTime() > Date.now() + 24 * 60 * 60 * 1000;
-}
 
 export function CustomerAppointmentList({ appointments }: { appointments: AppointmentItem[] }) {
   if (appointments.length === 0) {
@@ -56,7 +50,7 @@ export function CustomerAppointmentList({ appointments }: { appointments: Appoin
                 <Link href={`/payment/${appointment.id}`} className="rounded-full bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500">Completar pago</Link>
               )}
               <Link href={`/barbershops/${appointment.barbershop.slug}`} className="text-sm text-amber-700 hover:underline">Ver barbería</Link>
-              <CancelAppointmentButton appointmentId={appointment.id} canCancel={canCancel(appointment)} />
+              <CancelAppointmentButton appointmentId={appointment.id} canCancel={canCancelAppointment(appointment)} />
             </div>
           </div>
         </Card>

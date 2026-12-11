@@ -60,7 +60,7 @@ Ver `.env.example`. Resumen:
 |---|---|
 | `DATABASE_URL` | Cadena de conexión PostgreSQL. |
 | `AUTH_SECRET` | Secreto para firmar la sesión (mín. 32 chars). |
-| `NEXT_PUBLIC_APP_URL` | URL pública de la app. |
+| `APP_URL` | URL pública de la app (redirects de Stripe). |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | API key de Google Maps (opcional; sin ella el mapa muestra fallback). |
 | `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Llaves Stripe test mode. |
 | `STRIPE_WEBHOOK_SECRET` | Secreto del webhook de Stripe. |

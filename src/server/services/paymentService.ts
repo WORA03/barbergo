@@ -51,6 +51,18 @@ export async function createCheckoutForAppointment(user: SessionUser, appointmen
 }
 
 export async function verifyCheckoutForAppointment(user: SessionUser, appointmentId: string, sessionId: string) {
+  const existing = await db.appointment.findUnique({
+    where: { id: appointmentId },
+    include: { payment: true },
+  });
+  if (!existing) throw new Error("NOT_FOUND");
+  if (existing.customerId !== user.id) throw new Error("FORBIDDEN");
+
+  // The webhook may have already confirmed this appointment; treat as paid.
+  if (existing.status === "CONFIRMED" && existing.payment?.status === "PAID") {
+    return { paid: true, appointment: await getAppointmentForUser(appointmentId, user) };
+  }
+
   const appointment = await getPayableAppointment(appointmentId, user);
   const payment = appointment.payment;
   if (!payment) throw new Error("NOT_FOUND");

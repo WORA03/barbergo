@@ -1,8 +1,10 @@
 import "server-only";
 
-import type { Appointment, Prisma, Role } from "@prisma/client";
+import type { Prisma, Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { refundPaymentIntent } from "@/lib/stripe";
+import { getStripeCurrency } from "@/lib/config";
+import { canCancelAppointment } from "@/lib/appointmentPolicy";
 import { timeToMinutes } from "@/lib/utils";
 import type { appointmentCreateSchema } from "@/lib/validations";
 import { ensureSlotsForServiceDate, serializeService } from "@/server/services/barbershopService";
@@ -30,14 +32,6 @@ function serializeAppointment(appointment: AppointmentWithRelations) {
   };
 }
 
-function dateKey(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function appointmentStart(date: Date, startTime: string) {
-  return new Date(`${dateKey(date)}T${startTime}:00`);
-}
-
 function overlaps(startA: string, endA: string, startB: string, endB: string) {
   return timeToMinutes(startA) < timeToMinutes(endB) && timeToMinutes(endA) > timeToMinutes(startB);
 }
@@ -49,12 +43,7 @@ async function assertCanManageBarbershop(barbershopId: string, actor: Actor) {
   return shop;
 }
 
-export function canCancelAppointment(appointment: Pick<Appointment, "status" | "date" | "startTime">) {
-  if (appointment.status === "PENDING_PAYMENT") return true;
-  if (appointment.status !== "CONFIRMED") return false;
-  const startsAt = appointmentStart(appointment.date, appointment.startTime);
-  return startsAt.getTime() > Date.now() + 24 * 60 * 60 * 1000;
-}
+export { canCancelAppointment };
 
 export async function createAppointment(customerId: string, input: z.infer<typeof appointmentCreateSchema>) {
   const [customer, barbershop, service, barber] = await Promise.all([
@@ -111,7 +100,7 @@ export async function createAppointment(customerId: string, input: z.infer<typeo
         payment: {
           create: {
             amount: service.price,
-            currency: "usd",
+            currency: getStripeCurrency(),
             status: "PENDING",
           },
         },
@@ -265,7 +254,15 @@ export async function markAppointmentPaymentFailed(appointmentId: string) {
       data: { status: "FAILED" },
     }),
     db.appointmentSlot.updateMany({
-      where: { appointment: { id: appointmentId }, status: "RESERVED" },
+      where: {
+        status: "RESERVED",
+        appointments: {
+          some: { id: appointmentId },
+          every: {
+            OR: [{ id: appointmentId }, { status: { in: ["CANCELLED", "COMPLETED", "NO_SHOW"] } }],
+          },
+        },
+      },
       data: { status: "AVAILABLE" },
     }),
     db.appointment.updateMany({

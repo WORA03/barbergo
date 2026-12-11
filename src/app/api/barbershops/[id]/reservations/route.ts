@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { handleApiError, unauthorized } from "@/lib/api";
+import { appointmentStatusFilterSchema, dateFilterSchema } from "@/lib/validations";
 import { listBarbershopAppointments } from "@/server/services/appointmentService";
 
 export async function GET(request: Request, ctx: RouteContext<"/api/barbershops/[id]/reservations">) {
@@ -10,8 +11,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/barbershops/
     const { id } = await ctx.params;
     const { searchParams } = new URL(request.url);
     const appointments = await listBarbershopAppointments(id, user, {
-      status: searchParams.get("status") ?? undefined,
-      date: searchParams.get("date") ?? undefined,
+      status: appointmentStatusFilterSchema.parse(searchParams.get("status") ?? undefined),
+      date: dateFilterSchema.parse(searchParams.get("date") ?? undefined),
     });
     return NextResponse.json({ appointments });
   } catch (error) {

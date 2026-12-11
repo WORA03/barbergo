@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+const CUSTOMER_EMAIL = process.env.SEED_CUSTOMER_EMAIL ?? "customer@barbergo.local";
+const CUSTOMER_PASSWORD = process.env.SEED_CUSTOMER_PASSWORD ?? "Customer123!";
+
 test.describe("BarberGo E2E", () => {
   test("la página de inicio carga y muestra el llamado a la acción", async ({ page }) => {
     await page.goto("/");
@@ -35,8 +38,8 @@ test.describe("BarberGo E2E", () => {
 
   test("un cliente puede iniciar sesión con la cuenta demo", async ({ page }) => {
     await page.goto("/login");
-    await page.locator('input[name="email"]').fill("cliente@barbergo.test");
-    await page.locator('input[name="password"]').fill("Demo1234!");
+    await page.locator('input[name="email"]').fill(CUSTOMER_EMAIL);
+    await page.locator('input[name="password"]').fill(CUSTOMER_PASSWORD);
     await page.getByRole("button", { name: /iniciar sesión|entrar|acceder/i }).click();
     await expect(page).toHaveURL(/dashboard/, { timeout: 10_000 });
     await expect(page.getByRole("heading", { name: /Hola/ })).toBeVisible();
